@@ -89,14 +89,15 @@ def intervals2weights(a, step=1, min=None, max=None, norm=False):
 
     t = np.arange(start, stop + step, step)
 
-    res = np.zeros_like(t)
-    for x in a:
-        res += (t > x[0]) & (t < x[1])
+    weights = np.zeros_like(t, dtype=float)
+
+    for interval_start, interval_stop in a:
+        weights += (t >= interval_start) & (t < interval_stop)
 
     if norm:
-        res = res / sum(res)
+        weights /= weights.sum()
 
-    return t, res
+    return t, weights
 
 
 def intersect(a, b):
