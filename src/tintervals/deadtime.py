@@ -277,11 +277,15 @@ def masercov_fft(
 
         # ft_sens is a N x N x ft_length array
         # with maser noise sensitivity
-        ft_sens = np.real(ft_wts * np.conj(ft_wts)[:, np.newaxis])
+        # ft_sens = np.real(ft_wts * np.conj(ft_wts)[:, np.newaxis])
 
         # integrate psd and ft_sens over last axis
         # to get the NxN covariance matrix
-        cov = np.sum(psd * ft_sens * df, axis=-1)
+        # cov = np.sum(psd * ft_sens * df, axis=-1)
+
+        # this is equivalent but avoids allocatinga N x N x ft_length array
+        weighted_fft = ft_wts * np.sqrt(psd * df)
+        cov = np.real(weighted_fft @ weighted_fft.conj().T)
 
         rcov += cov
         res[noise] = cov
