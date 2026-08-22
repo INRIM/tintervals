@@ -221,9 +221,9 @@ def masercov_fft(
     vals = [np.atleast_2d(v) for v in vals]
     N = len(vals)
 
-    all = np.concatenate(vals)
-    start = np.amin(all)
-    stop = np.amax(all)
+    all_vals = np.concatenate(vals)
+    start = np.amin(all_vals)
+    stop = np.amax(all_vals)
 
     if scale == "day":
         scale = 86400.0
@@ -266,11 +266,9 @@ def masercov_fft(
 
     res = {}
     rcov = np.zeros((N, N))
-    tot_psd = 0.0
 
     for noise in noises:
         psd = noises[noise] ** 2 / prefactor[noise] * ft_freq ** slope[noise]
-        tot_psd += psd
 
         # numpy-esque math
         # ft_wts is a N x ft_length array, with each fft for each row
@@ -283,7 +281,7 @@ def masercov_fft(
         # to get the NxN covariance matrix
         # cov = np.sum(psd * ft_sens * df, axis=-1)
 
-        # this is equivalent but avoids allocatinga N x N x ft_length array
+        # this is equivalent but avoids allocating a N x N x ft_length array
         weighted_fft = ft_wts * np.sqrt(psd * df)
         cov = np.real(weighted_fft @ weighted_fft.conj().T)
 
@@ -374,7 +372,7 @@ def cov_fft(
         raise ValueError("vals1 and vals2 need to have the same length.")
 
     cv, noise_cv = masercov_fft(
-        vals1 + vals2,
+        list(vals1) + list(vals2),
         wpm=wpm,
         fpm=fpm,
         wfm=wfm,
@@ -388,22 +386,12 @@ def cov_fft(
     )
 
     N = len(vals1)
-    A = np.matrix(np.hstack((np.eye(N), -np.eye(N))))
+    A = np.hstack((np.eye(N), -np.eye(N)))
 
-    rcov = 0.0
-    res = {}
+    rcov = A @ cv @ A.T
 
-    for ntype in noise_cv.keys():
-        C = np.matrix(noise_cv[ntype])
-        cav = np.array(A * C * A.T)
-        rcov += cav
-        res[ntype] = cav
-
-    ret = (rcov,)
     if return_dict:
-        ret += (res,)
+        res = {name: A @ cov @ A.T for name, cov in noise_cv.items()}
+        return rcov, res
 
-    if len(ret) == 1:
-        return ret[0]
-    else:
-        return ret
+    return rcov
