@@ -1,79 +1,109 @@
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 import numpy as np
 
 import tintervals as ti
 
 
-def _next_month(year, month):
-    if month == 12:
-        return year + 1, 1
-    return year, month + 1
+def cirt_to_year_month(cirt):
+    """Convert Circular T numbers to years and months."""
+    years, months = np.divmod(np.asarray(cirt) - 313, 12)
+    return 2014 + years, months + 1
 
 
-def cirt2mjd(year, month):
-    """Convert the BIPM Circular T year-month in MJD start-stop.
+def year_month_to_cirt(year, month):
+    """Convert years and months to Circular T numbers."""
+    year = np.asarray(year)
+    month = np.asarray(month)
 
-    Parameters
-    ----------
-    year : int
-            Circular-T year
-    month : int
-            Circular-T month
+    if np.any((month < 1) | (month > 12)):
+        raise ValueError("Month must be between 1 and 12")
 
-    Returns
-    -------
-    1d array
-            Circular-T start and stop as MJD
+    return 312 + 12 * (year - 2014) + month
+
+
+def cirt_to_yymm(cirt):
+    """Convert Circular T numbers to YYMM strings."""
+    year, month = cirt_to_year_month(cirt)
+
+    return np.char.mod("%04d", (year % 100) * 100 + month)[()]
+
+
+def yymm_to_cirt(yymm):
+    """Convert YYMM strings to Circular T numbers."""
+    yymm = np.asarray(yymm)
+
+    if np.any((np.char.str_len(yymm) != 4) | ~np.char.isdecimal(yymm)):
+        raise ValueError("YYMM must contain exactly four digits")
+
+    year, month = np.divmod(yymm.astype(int), 100)
+
+    return year_month_to_cirt(2000 + year, month)
+
+
+def cirt_to_mjd(cirt):
+    """Convert Circular T numbers to MJD start-stop intervals."""
+    cirt = np.asarray(cirt)
+
+    month = np.datetime64("2014-01", "M") + (cirt - 313)
+    next_month = month + 1
+
+    epoch = np.datetime64("1858-11-17", "D")  # MJD 0
+
+    start = (month.astype("datetime64[D]") - epoch).astype(int) - 1
+    stop = (next_month.astype("datetime64[D]") - epoch).astype(int) - 1
+
+    start -= (start + 1) % 5
+    stop -= (stop + 1) % 5
+
+    return np.stack((start, stop), axis=-1)
+
+
+def mjd_to_cirt(mjd):
+    """Return Circular T numbers containing the given MJD dates.
+
+    Circular T intervals are considered half-open: [start, stop).
     """
-    # year + month -> circular T
-    next_year, next_month = _next_month(year, month)
+    mjd = np.asarray(mjd)
 
-    first = datetime(year, month, 1, tzinfo=timezone.utc)
-    next_first = datetime(next_year, next_month, 1, tzinfo=timezone.utc)
+    days = (mjd - (mjd + 1) % 5 + 5).astype("timedelta64[D]")
 
-    s_mjd = ti.datetime2mjd(first - timedelta(days=1))
-    e_mjd = ti.datetime2mjd(next_first - timedelta(days=1))
+    dates = np.datetime64("1858-11-17", "D") + days
+    months = dates.astype("datetime64[M]")
 
-    s_mod = (s_mjd + 1) % 5
-    e_mod = (e_mjd + 1) % 5
-
-    return np.array([s_mjd - s_mod, e_mjd - e_mod])
+    return (months - np.datetime64("2014-01", "M")).astype(int) + 313
 
 
-def mjd2cirt(mjd):
-    """Return the Circular T (year/month) corresponding to the given MJD.
+def yymm_to_mjd(yymm):
+    """Convert Circular T YYMM strings to MJD start-stop intervals."""
+    return cirt_to_mjd(yymm_to_cirt(yymm))
 
-    Parameters
-    ----------
-    mjd : float
-            MJD date
 
-    Returns
-    -------
-    year, month
-            corresponding Circular-T containing the MJD.
-    """
-    mod = (mjd + 1) % 5
-    dt = ti.mjd2datetime(mjd - mod + 5).replace(day=1)
-    return dt.year, dt.month
+def mjd_to_yymm(mjd):
+    """Return Circular T YYMM strings corresponding to the given MJD dates."""
+    return cirt_to_yymm(mjd_to_cirt(mjd))
 
 
 def cirt_vals(start, stop=None):
-    """Calculate MJD intervals corresponding to the BIPM Circular Ts between start and stop.
-
+    """Return MJD intervals for Circular Ts between start and stop.
 
     Parameters
     ----------
     start : float or datetime
-            starting MJD or date
+        Starting MJD or date.
     stop : float or datetime, optional
-            stop MJD or date, by default (present day).
+        Ending MJD or date. Defaults to the present day.
 
     Returns
     -------
-    2d array
-            start, stop intervals in MJD for each Circular T
+    np.ndarray
+        Array of shape (n, 2) containing MJD start-stop intervals.
+
+    Notes
+    -----
+    Both the Circular T containing start and the Circular T
+    containing stop are included, even when stop coincides with
+    a Circular T boundary.
     """
     if isinstance(start, datetime):
         start = ti.datetime2mjd(start)
@@ -84,21 +114,7 @@ def cirt_vals(start, stop=None):
     if isinstance(stop, datetime):
         stop = ti.datetime2mjd(stop)
 
-    year, month = mjd2cirt(start)
-    stop_year, stop_month = mjd2cirt(stop)
+    first = mjd_to_cirt(start)
+    last = mjd_to_cirt(stop)
 
-    intervals = []
-
-    while (year, month) <= (stop_year, stop_month):
-        intervals.append(cirt2mjd(year, month))
-        year, month = _next_month(year, month)
-
-    return np.array(intervals)
-
-
-def yymm2cirt_number(yymm):
-    """Return the Circular T number corresponding to YYMM."""
-    year = 2000 + int(yymm[:2])
-    month = int(yymm[2:])
-
-    return 312 + 12 * (year - 2014) + month
+    return cirt_to_mjd(np.arange(first, last + 1))
