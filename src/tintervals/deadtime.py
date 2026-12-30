@@ -1,3 +1,6 @@
+"""# Deadtime uncertainty functions
+"""
+
 # from intervals import intervals2weights
 import numpy as np
 
@@ -80,10 +83,10 @@ def unc_fft(
 
     References
     ----------
-    .. [1] Grebing et al., Optica, 3, 563-569 (2016)
-    .. [2] Dawkins et al., IEEE Trans. Ultrason., Ferroelect., Freq. Cont., 54, 918-925 (2007)
-    .. [3] Pizzocaro et al., Nature Physics, 17, 223-227 (2021)
-    .. [4] Nemitz et al., Metrologia,  58, 025006 (2021)
+    1. Grebing et al., Optica, 3, 563-569 (2016)
+    2. Dawkins et al., IEEE Trans. Ultrason., Ferroelect., Freq. Cont., 54, 918-925 (2007)
+    3. Pizzocaro et al., Nature Physics, 17, 223-227 (2021)
+    4. Nemitz et al., Metrologia,  58, 025006 (2021)
 
 
 
@@ -211,10 +214,10 @@ def masercov_fft(
 
     References
     ----------
-    .. [1] Grebing et al., Optica, 3, 563-569 (2016)
-    .. [2] Dawkins et al., IEEE Trans. Ultrason., Ferroelect., Freq. Cont., 54, 918-925 (2007)
-    .. [3] Pizzocaro et al., Nature Physics, 17, 223-227 (2021)
-    .. [4] Nemitz et al., Metrologia,  58, 025006 (2021)
+    1. Grebing et al., Optica, 3, 563-569 (2016)
+    2. Dawkins et al., IEEE Trans. Ultrason., Ferroelect., Freq. Cont., 54, 918-925 (2007)
+    3. Pizzocaro et al., Nature Physics, 17, 223-227 (2021)
+    4. Nemitz et al., Metrologia,  58, 025006 (2021)
 
     """
 
@@ -361,10 +364,10 @@ def cov_fft(
 
     References
     ----------
-    .. [1] Grebing et al., Optica, 3, 563-569 (2016)
-    .. [2] Dawkins et al., IEEE Trans. Ultrason., Ferroelect., Freq. Cont., 54, 918-925 (2007)
-    .. [3] Pizzocaro et al., Nature Physics, 17, 223-227 (2021)
-    .. [4] Nemitz et al., Metrologia,  58, 025006 (2021)
+    1. Grebing et al., Optica, 3, 563-569 (2016)
+    2. Dawkins et al., IEEE Trans. Ultrason., Ferroelect., Freq. Cont., 54, 918-925 (2007)
+    3. Pizzocaro et al., Nature Physics, 17, 223-227 (2021)
+    4. Nemitz et al., Metrologia,  58, 025006 (2021)
 
     """
 

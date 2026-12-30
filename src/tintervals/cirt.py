@@ -1,3 +1,6 @@
+"""# BIPM Circular T intervals
+"""
+
 from datetime import datetime, timezone
 
 import numpy as np

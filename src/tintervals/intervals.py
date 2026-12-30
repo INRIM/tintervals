@@ -1,3 +1,5 @@
+"""# Timetags and time intervals functions"""
+
 import numpy as np
 import scipy.interpolate
 
@@ -133,7 +135,6 @@ def intersect(a, b):
     return np.array(res)
 
 
-#
 def split(a, base=10.0):
     """
     Split time intervals in regular steps.

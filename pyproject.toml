@@ -28,15 +28,7 @@ dev = [
     "ipython>=8.27.0,<9",
 ]
 
-doc = [
-    "sphinx>=7.4.7,<8",
-    "myst-parser>=3.0.1,<4",
-    "sphinx-rtd-theme>=2.0.0,<3",
-    "sphinx-autobuild>=2024.9.3,<2025",
-    "sphinx-autoapi>=3.3.1,<4",
-    "starlette>=0.41.0,<0.42",
-    "autodocsumm>=0.2.14,<0.3",
-]
+doc = ["pdoc>=16,<17"]
 
 [build-system]
 requires = ["uv_build>=0.12.0,<0.13"]
